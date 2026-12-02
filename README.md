@@ -307,6 +307,13 @@ App Store Connect 상태는 API로 직접 조회하는 편이 빠르다(키: `~/
 
 ## Work Log
 
+### 2026-12-02 — 제방빙 Holdover Time 앱 별도 제작 (CrewSwap 앱 코드 변경 없음)
+- 회사 2026-27 Fluid Info Rev.0 + FAA Holdover Time Guidelines Winter 2026-27 표(Table 1·2·6·14·33·35·43·48·49·55·56·57)와 FOM 4.4 로 「제방빙 Holdover Time 계산기」 제작. 공항 고르면 용액·표 자동, OAT·농도·기상(눈은 Table 57 시정 환산) → Holdover Time 범위·만료 시각·경과 막대·Code 요약.
+- 인천공항 제방빙 절차(IIAC Pilot Brief Sheet 2026-27, 11/13판)를 같은 앱 「인천 RKSI 절차」 화면으로 추가 — Pad 번호로 Zone·주파수, ENG ON/OFF 체크리스트, Call sign 넣은 Phraseology.
+- 지금은 claude.ai 아티팩트(온라인 전용, 비공개). 7C Briefing 과 같은 오프라인 PWA(docs/ · sw.js · manifest)로 만들어 zip 전달 — 새 저장소는 클라우드 세션 권한으로 못 만들어 Mac 에서 올리기로 함.
+- Ice Pellets 는 FOM 4.4.2 마(이륙 금지)를 앞에 두고 Allowance Time 은 참고로만 표시. 표 숫자는 PDF 이미지에서 옮겨서 원본 대조 필요.
+- CrewSwap 탭으로 넣는 것은 Kay 결정 대기 — 이번 세션에서 CrewSwap 파일은 손대지 않음.
+
 ### 2026-12-01 — 유튜브 사용법 영상: Kore 음성 교체 중 (앱 코드 변경 없음)
 
 - Gemini TTS Kore 음성으로 20장면 중 14장면 생성, 중간본(2:51) 완성. 무료 하루 한도에 걸려 15~20장면은 다음 날 생성 → 최종본·챕터 확정 예정.

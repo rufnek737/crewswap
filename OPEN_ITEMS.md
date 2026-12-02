@@ -3,6 +3,13 @@
 Kay가 물어보면 이 파일을 읽고 답한다. 해결되면 줄을 지우고 README work log 로 옮긴다.
 새 요청이 들어와도 여기 있는 항목은 묻히지 않는다.
 
+## 제방빙 Holdover Time 앱 (2026-12-02)
+- **Mac 에서 할 일**: 비공개 저장소 `7c-deicing` 만들고 전달한 `7c-deicing-docs.zip` 을 `docs/` 에 올림 → Netlify 「Import from GitHub」, Publish directory `docs` → 아이폰 Safari 홈 화면 추가(한 번 열면 오프라인 가능).
+- 표 숫자(PDF 이미지에서 옮김)·인천 주파수 원본 대조 — Kay 확인.
+- Ice Pellets: FOM 4.4.2 마 이륙 금지 vs 회사 PDF 의 Allowance Time(Table 55/56) — 회사 운용 확인.
+- CrewSwap 에 넣을지(하단 6번째 탭 / 내 정보 안 버튼), 자료를 앱 안에 둘지 Worker 에서 받을지 — Kay 결정 대기.
+- 매 시즌 자료 교체: 회사 Fluid Info Rev·FAA 새 시즌판 받으면 표 교체 후 sw.js CACHE 번호 올림.
+
 ## 데모 계정 글이 실제 사용자에게 보임 (2026-11-30)
 - `appreview@`·`demo2@rufnekcrew.com` 글을 서버가 일반 글과 똑같이 다룬다 — 게시판·👀·PRO 조건 알림에 노출. 심사·영상 녹화 때 글을 active 로 두면 실제 사용자가 요청하거나 알림을 받을 수 있다.
 - 지금은 녹화 때만 active, 끝나면 expired 로 운영 중. 근본 해결(데모 계정 글은 데모 계정끼리만 보이기)은 서버 수정이라 Kay 판단 필요.
