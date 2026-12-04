@@ -73,7 +73,7 @@ test("PRO benefits and purchase entry points are visible without opening Q&A", (
   const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
   const app = readFileSync(new URL("../app.js", import.meta.url), "utf8");
 
-  assert.match(html, /맞춤 알림 · 크레딧 무제한<\/small>/);
+  assert.match(html, /즐겨찾기 알림받기/);   // 모든 기능 무료 — 기능 이름으로 보인다(2026-12-04)
   assert.match(html, /듀티스왑 PRO 혜택/);
   assert.match(html, /id="openPremiumAlertManager"/);
   assert.match(html, /id="openProfilePro"/);
