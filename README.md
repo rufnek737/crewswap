@@ -307,6 +307,14 @@ App Store Connect 상태는 API로 직접 조회하는 편이 빠르다(키: `~/
 
 ## Work Log
 
+### 2026-12-07 — 유튜브 사용법 영상 게시·사이트·Play 연결 (앱 코드 변경 없음)
+
+- 음성 4줄 생성 후 최종본 빌드, 5·6·7·9·14·15번 장면은 최신 앱 화면(즐겨찾기 알림받기·급구 쿠폰)으로 재녹화.
+- 13·15번을 Kay 원문대로 고친 새판을 RUFNEKCREW 채널에 일부 공개로 업로드: https://youtu.be/-qFqoybsZN4 (옛판 XiUY3Nh7WQI 는 비공개).
+- rufnekcrew.com/crewswap 에 「사용법 영상」 임베드 추가·배포(rufnekcrew-site main).
+- Google Play 기본 스토어 등록정보 동영상에 새판 등록, 영상에만 AI 라벨, 검토 전송. 관리형 게시라 승인 후 Kay가 「게시」 눌러야 함.
+- App Store 는 다음 버전 심사 때 설명 끝에 「사용법 영상: rufnekcrew.com/crewswap」 추가.
+
 ### 2026-12-04 — 즐겨찾기 알림받기·급구 쿠폰 버튼, 공지·FAQ 정리(1.3.2 준비)
 
 - 1.3.1 양쪽 출시 확인(iOS READY_FOR_SALE).
