@@ -2418,7 +2418,7 @@ async function sendFriendSwap() {
   // 걸리면 보내지 않는다. 친구 쪽은 친구가 수락할 때 같은 검사가 다시 돈다(서버도 한 번 더).
   const issue = friendSwapIssue(post);
   friendsState.swapMsg = issue;
-  if (issue) { renderFriends(); return; }
+  if (issue) { cancelFriendPost(post.id); renderFriends(); return; }
   // 내가 줄 근무 — 일반 1:1 요청과 같은 모양(offered)으로 만든다. 편조는 내 근무라 원본에서 붙인다.
   const picks = friendsState.pickMine;
   const entries = validationRosterSnapshot().filter(s => picks.has(fdKey(s))).map(e => {
@@ -2426,8 +2426,13 @@ async function sendFriendSwap() {
     return src?.crewComposition ? { ...e, crewComposition: src.crewComposition } : e;
   });
   const offer = offeredFromRosterDays(entries);
-  if (!offer) { showToast("내 근무를 다시 골라 주세요"); return; }
+  if (!offer) { cancelFriendPost(post.id); showToast("내 근무를 다시 골라 주세요"); return; }
   openRequestModal(post.id, offer);
+}
+
+// 보내지 않고 닫은 친구 요청 — 서버에 만들어 둔 글을 내린다. 이미 요청이 간 글은 서버가 남겨 둔다.
+function cancelFriendPost(postId) {
+  if (String(postId || "").startsWith("FP-")) friendsApi("friends-swap-cancel", { postId }).catch(() => {});
 }
 
 function friendSwapIssue(post) {
@@ -4664,7 +4669,9 @@ async function sendSwapRequest() {
   const directOffer = reqD._directOffer || null;
   const roster = buildOpenRoster();
   if (!directOffer && roster.length === 0) { showToast("공개할 근무가 없습니다 (모두 숨김)."); return; }
+  reqD._sending = true;
   const ok = await sendOpenSwap(postId, "request", directOffer ? null : roster, directOffer, reqD._requestId);
+  reqD._sending = false;
   if (ok) closeGenericModal("reqDialog", "reqOverlay");
 }
 
@@ -7402,6 +7409,8 @@ function bindEvents() {
   $("#askSendButton").addEventListener("click", () => sendAskInterest());
   // 스왑 요청 확인 모달
   $("#reqCancelButton")?.addEventListener("click", () => {
+    const reqD = document.getElementById("reqDialog");
+    if (!reqD._sending) cancelFriendPost(reqD._postId); // 전송 중이면 이미 보낸 요청이라 글을 남긴다
     closeGenericModal("reqDialog", "reqOverlay");
     resetScheduleSelection();
   });

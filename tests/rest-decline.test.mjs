@@ -13,6 +13,7 @@ const ctx = {
   json: (body, status = 200) => ({ body, status }),
   updateRequestsIndexEntry: async () => {},
   validateMogijiExchange: () => null,
+  isFriendDirectRequest: () => false,
 };
 vm.createContext(ctx);
 vm.runInContext(src.slice(start, end), ctx);

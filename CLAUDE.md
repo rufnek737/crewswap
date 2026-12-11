@@ -15,6 +15,10 @@ Kay가 「오늘 마무리 하자」(또는 비슷한 말: 마무리하자, 오�
 - 앱 코드 변경이 있으면 Work Log 에 **「PR #번호 — main 에 아직 안 합쳐짐」**을 적는다.
 - 해결된 것은 `OPEN_ITEMS.md` 에서 지우고, 새로 남은 것은 적는다.
 
+> **3·4번(기록만 main, 앱 코드는 PR)은 폰으로 하는 클라우드 세션에만 적용한다.**
+> 이 Mac 데스크톱 세션에서는 앱 코드도 기록도 main 에 직접 커밋·푸시하고 PR·병합 절차를 돌리지 않는다(Kay, 2026-12-05).
+> 단 main 푸시는 웹에 바로 반영되므로, Kay가 「폰·에뮬만 먼저」라고 한 변경은 확인받은 뒤 푸시한다.
+
 ### 3. 기록은 main 에 바로 푸시 (Kay 허락: 2026-11-22)
 - `git fetch origin main` 후 main 위에 **기록 파일만** 커밋해서 `git push origin HEAD:main`.
   (예: `git worktree add ../main-docs origin/main` → 기록 파일만 반영 → 커밋 → `git push origin HEAD:main`)

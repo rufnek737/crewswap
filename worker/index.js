@@ -934,6 +934,7 @@ async function notifyUrgentPost(env, post) {
   for (const record of records) {
     if (!record?.email || record.email === post.ownerEmail) continue;
     if ((record.notifiedPostIds || []).includes(post.id)) continue;
+    if (hiddenDemoPost(post, record.email)) continue;
     if (!subscriberCanTakeUrgentPost(record.profile, post, gradePolicy)) continue;
 
     const alive = [];
@@ -1081,6 +1082,10 @@ async function handleFriends(path, request, env, me, ctx) {
     r = await handleFriendsSwapStart(env, me, body.id, body.days, mogijiPolicy);
     if (r.created) { const idx = await getPostsIndex(env); idx.push(r.created); await savePostsIndex(env, idx); }
   }
+  else if (path === '/api/friends-swap-cancel') {
+    await closeFriendPostsWithoutRequest(env, p => p.id === body.postId && (p.visibleTo || []).includes(me));
+    r = { body: { ok: true } };
+  }
   else return json({ error: 'Not found' }, 404);
   if (r.notify && ctx?.waitUntil) {
     const user = await env.POSTS.get(`user:${me}`, { type: 'json' });
@@ -1110,6 +1115,7 @@ async function notifyPremiumSubscribers(env, post) {
     const sandboxRecord = record.storeEnvironment === 'sandbox'
       && Date.parse(record.sandboxProUntil || '') > Date.now();
     if (!(await isPremiumAccount(env, record.email, sandboxRecord))) continue;
+    if (hiddenDemoPost(post, record.email)) continue;
     if (!subscriberCanUsePost(record.profile, post)) continue;
     if ((record.notifiedPostIds || []).includes(post.id)) continue;
 
@@ -1223,11 +1229,31 @@ function publicBoardPost(p) {
   return { id: p.id, crewType: p.crewType === 'CABIN' ? 'CABIN' : 'PILOT', days };
 }
 
+// 심사·시연용 데모 계정의 글은 데모 계정끼리만 보인다(2026-12-11 Kay).
+const DEMO_EMAILS = new Set(['appreview@rufnekcrew.com', 'demo2@rufnekcrew.com']);
+function hiddenDemoPost(post, viewerEmail) {
+  return DEMO_EMAILS.has(post?.ownerEmail) && !DEMO_EMAILS.has(viewerEmail);
+}
+
+/* 친구 직접 요청 글(FP-)은 살아 있는 요청이 없으면 내린다(2026-12-11 Kay).
+   취소·거절 때 바로, 구버전 앱이 남긴 것은 매일 한 번 정리한다. */
+async function closeFriendPostsWithoutRequest(env, match) {
+  const live = new Set((await getRequestsIndex(env)).filter(r => r && !r.declined).map(r => r.postId));
+  const idx = await getPostsIndex(env);
+  for (const post of idx) {
+    if (!post?.friendDirect || post.status !== 'active' || live.has(post.id) || !match(post)) continue;
+    post.status = 'cancelled';
+    post.closedAt = new Date().toISOString();
+    await env.POSTS.put(`post:${post.id}`, JSON.stringify(post));
+  }
+  await savePostsIndex(env, idx);
+}
+
 async function handlePostsPublic(env) {
   const idx = await getPostsIndex(env);
   // 지난 근무는 뺀다 — 마감 처리 전이라 active 로 남은 글이 있다. 날짜는 한국 시간 기준.
   const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
-  const posts = idx.filter(p => p && p.status === 'active' && !p.friendDirect).map(publicBoardPost)
+  const posts = idx.filter(p => p && p.status === 'active' && !p.friendDirect && !hiddenDemoPost(p)).map(publicBoardPost)
     .filter(p => p.days.some(d => d.date && d.date >= today))
     .sort((a, b) => String(a.days[0]?.date).localeCompare(String(b.days[0]?.date)));
   return json({ posts });
@@ -1254,6 +1280,7 @@ async function handlePostsGet(request, env) {
     const friendNames = auth ? await friendRealNames(env, auth.email) : new Map();
     // 친구 직접 요청용 비공개 글은 요청한 사람에게만 보인다.
     const posts = idx.filter(p => p && (p.status === 'active' || p.status === 'submitting'))
+      .filter(p => !hiddenDemoPost(p, auth?.email))
       .filter(p => !p.friendDirect || (auth && (p.visibleTo || []).includes(auth.email))).map(p => {
       const { deleteToken, ownerEmail, ownerValidationRoster, visibleTo, ...pub } = p;
       // 이메일 자체는 비공개, 연락 가능 여부만 노출 (구버전 글 식별용)
@@ -1540,6 +1567,7 @@ async function handleRequestsCreate(request, env, authEmail, allowSandbox = fals
     if (!post) return json({ error: '글을 찾을 수 없음' }, 404);
     if (post.status !== 'active') return json({ error: '종료되었거나 이미 성사된 글입니다' }, 409);
     if (!post.ownerEmail) return json({ error: '상대방 연락 정보가 없는 글입니다 (구버전 글)' }, 400);
+    if (hiddenDemoPost(post, authEmail)) return json({ error: '글을 찾을 수 없음' }, 404);
     if (post.friendDirect && !(post.visibleTo || []).includes(authEmail)) return json({ error: '글을 찾을 수 없음' }, 404);
     // OFF 맞교환 — 보낼 때 이미 내 근무를 정했으면 여기서 먼저 막는다(수락 단계에서도 다시 본다).
     if (offered && type !== 'ask') {
@@ -1920,6 +1948,7 @@ async function handleRequestsDecline(request, env, authEmail) {
     rec.declinedAt = new Date().toISOString();
     await env.POSTS.put(`req:${id}`, JSON.stringify(rec));
     await updateRequestsIndexEntry(env, rec);
+    if (isFriendDirectRequest(rec)) await closeFriendPostsWithoutRequest(env, p => p.id === rec.postId);
     await env.POSTS.delete(`reqval:${id}`);
     return json({ ok: true });
   } catch (e) { return json({ error: e.message }, 500); }
@@ -2137,6 +2166,7 @@ async function handleRequestsDelete(request, env, authEmail) {
     ]);
     const idx = await getRequestsIndex(env);
     await saveRequestsIndex(env, idx.filter(r => r.id !== id));
+    if (isFriendDirectRequest(rec)) await closeFriendPostsWithoutRequest(env, p => p.id === rec.postId);
     return json({ ok: true });
   } catch (e) { return json({ error: e.message }, 500); }
 }
@@ -2761,7 +2791,7 @@ async function handleCrewConnex(request) {
 
 /* ── 메인 라우터 ─────────────────────────────────────────────── */
 
-export { remindStalledRequests, requestArrivalMessage };
+export { remindStalledRequests, requestArrivalMessage, closeFriendPostsWithoutRequest };
 export default {
   async fetch(request, env, ctx) {
     if (request.method === 'OPTIONS') {
@@ -2832,5 +2862,8 @@ export default {
   async scheduled(event, env, ctx) {
     if (env.DB) env = { ...env, rawKv: env.POSTS, POSTS: createStore(env.DB) };
     ctx.waitUntil(remindStalledRequests(env).catch(e => console.error('remind failed', e)));
+    // 지금 보내는 중인 글은 건드리지 않게 한 시간 지난 것만.
+    const before = Date.now() - 3600e3;
+    ctx.waitUntil(closeFriendPostsWithoutRequest(env, p => Date.parse(p.registeredAt) < before).catch(e => console.error('friend post sweep failed', e)));
   },
 };
