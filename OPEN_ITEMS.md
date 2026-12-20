@@ -3,6 +3,12 @@
 Kay가 물어보면 이 파일을 읽고 답한다. 해결되면 줄을 지우고 README work log 로 옮긴다.
 새 요청이 들어와도 여기 있는 항목은 묻히지 않는다.
 
+## 레이오버 호텔 정보 (2026-12-20)
+- 서버(`/api/hotels-get`, D1 `hotels`) 배포 완료. 앱 화면은 PR #2 브랜치에 있고 Kay 폰(빌드 117)에만 설치 — 확인 후 웹.
+- 내용은 공개 저장소에 올리지 않는다. 원본 정리본은 Mac `~/projects/crewswap-hotels`(build.py → hotels.json → hotels.sql).
+- 웹·스토어에 올릴 때 사용안내·FAQ·What's New 에 추가.
+- Kay 확인: DAD 전화번호, PUS 호텔→공항 탑승 위치, 2023~2024년 자료(BKI·DAD·TAE·CJU·CRK·TAG·GUM·DLI·PUS·BTH·SGN).
+
 ## 아이디어: 명령어 한 줄로 검색 (Kay, 2026-12-06)
 - 방향: "이제는 사용자 편의 시대" — 피클 AI처럼 간단히 입력하면 원하는 글을 찾아주는 기능.
 - 예: 「12월 20일 방콕 2박」「주말 OFF 바꿔줄 사람」 → 스왑 글 목록에서 걸러 보여주기.
