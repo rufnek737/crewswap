@@ -1,6 +1,6 @@
 // CrewSwap Service Worker
-const CACHE = 'crewswap-v262';
-const SHELL = ['./index.html', './styles.css?v=262', './credit-policy.js?v=262', './post-dates.js?v=262', './schedule-continuity.js?v=262', './request-disclosure.js?v=262', './swap-usage.js?v=262', './post-history.js?v=262', './roster-sync.js?v=262', './post-details.js?v=262', './mogiji-policy.js?v=262', './cabin-policy.js?v=262', './release-notice.js?v=262', './selection-flow.js?v=262', './airport-aliases.js?v=262', './grade-policy.js?v=262', './crew-seniority.js?v=262', './duty-window.js?v=262', './activity-codes.js?v=262', './duty-limits.js?v=262', './rest-window.js?v=262', './app.js?v=262', './manifest.json', './privacy.html', './terms.html', './support.html'];
+const CACHE = 'crewswap-v263';
+const SHELL = ['./index.html', './styles.css?v=263', './credit-policy.js?v=263', './post-dates.js?v=263', './schedule-continuity.js?v=263', './request-disclosure.js?v=263', './swap-usage.js?v=263', './post-history.js?v=263', './roster-sync.js?v=263', './post-details.js?v=263', './mogiji-policy.js?v=263', './cabin-policy.js?v=263', './release-notice.js?v=263', './selection-flow.js?v=263', './airport-aliases.js?v=263', './grade-policy.js?v=263', './crew-seniority.js?v=263', './duty-window.js?v=263', './activity-codes.js?v=263', './duty-limits.js?v=263', './rest-window.js?v=263', './app.js?v=263', './manifest.json', './privacy.html', './terms.html', './support.html'];
 
 // 설치 — 앱 쉘 캐시
 self.addEventListener('install', e => {

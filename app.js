@@ -4497,6 +4497,8 @@ function validationRosterSnapshot() {
       aircraft: s.aircraft || null,
       requiresEdto: !!s.requiresEdto,
       requiresCat3: !!s.requiresCat3,
+      // 자격 유지 비행·훈련처럼 넘길 수 없는 근무 — 상대가 고르지 못하게 표시만 보낸다(사유는 안 보낸다).
+      swapLocked: !!s.lockReason,
       // 편조 등급 — 받는 쪽이 자기 등급과 맞춰 봐야 한다. 없으면 없는 대로 보낸다.
       captainGrade: s.captainGrade || null,
       foGrade: s.foGrade || null,
@@ -5446,7 +5448,7 @@ function recommendedPickDays(r) {
   for (const g of groups) {
     const ok = g.every(d => {
       const key = `${month}-${String(d).padStart(2, "0")}`;
-      if (key < todayKey || avoid.has(d)) return false;
+      if (key < todayKey || avoid.has(d) || byDay[d].swapLocked) return false;
       const mine = state.schedules.find(s => s.day === d && (s.month || state.currentMonth) === month);
       return postedDays.has(d) || !mine || mine.type === "OFF";
     });
@@ -5497,7 +5499,7 @@ function renderCompareCalendar(r) {
     if (req) {
       const on = picked.has(d) ? " is-picked" : "";
       const route = req.routeSummary && req.routeSummary !== req.type ? `<em>${escapeHtml(req.routeSummary)}</em>` : "";
-      requestCells += `<button type="button" class="cmp-cell cmp-request-cell has-req${on}${recommended.has(d) ? " is-recommended" : ""}${fixedMogijiViolation ? " is-swap-blocked" : ""}" data-req="${r.id}" data-day="${d}" aria-pressed="${picked.has(d)}"${fixedMogijiViolation ? ' disabled aria-disabled="true" title="내가 내놓은 근무가 상대방의 필수 모기지 휴무와 겹칩니다."' : ""}>
+      requestCells += `<button type="button" class="cmp-cell cmp-request-cell has-req${on}${recommended.has(d) ? " is-recommended" : ""}${fixedMogijiViolation || req.swapLocked ? " is-swap-blocked" : ""}" data-req="${r.id}" data-day="${d}" aria-pressed="${picked.has(d)}"${fixedMogijiViolation ? ' disabled aria-disabled="true" title="내가 내놓은 근무가 상대방의 필수 모기지 휴무와 겹칩니다."' : req.swapLocked ? ' disabled aria-disabled="true" title="상대가 교환할 수 없는 근무입니다."' : ""}>
         <span class="cmp-day">${d}</span>
         <span class="cmp-take">${escapeHtml(dutyShort(req.type))}${route}</span>
         ${req.aircraft ? `<span class="cmp-ac">✈ ${aircraftLabel(req.aircraft)}</span>` : ""}
