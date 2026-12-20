@@ -2438,7 +2438,7 @@ function isFullDayDutyCode(rows, cols) {
 }
 
 // 자격 유지 비행 — 근무표 줄이나 코드표에는 표시가 없고, 표 아래 Crew Notes 에 날짜와 함께 적힌다(2026-12-20 실물).
-//   04Jan27 1500   YNJ 자격 유지를 위한 비행 배정
+//   ddMMMyy hhmm   공항코드 자격 유지를 위한 비행 배정
 // 본인이 직접 가야 자격이 유지되므로 그 비행이 든 패턴 전체를 스왑에서 잠근다. 목적지만 보고는 잠그지 않는다.
 const QUAL_LOCK_REASON = '자격 유지 비행 — 본인이 직접 수행해야 합니다. SWAP 불가';
 function qualificationNotes(html) {
