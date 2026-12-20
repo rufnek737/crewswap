@@ -12,7 +12,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="듀티스왑" />
     <link rel="apple-touch-icon" href="/icon-192.png" />
-    <link rel="stylesheet" href="styles.css?v=261" />
+    <link rel="stylesheet" href="styles.css?v=262" />
   </head>
   <body>
     <!-- ===================== 스플래시 화면 ===================== -->
@@ -247,7 +247,7 @@
       </div>
 
       <!-- ===================== 내 스케줄 ===================== -->
-      <section id="schedule" class="view is-active">
+      <section id="schedule" class="view">
         <div class="section-head">
           <div>
             <h2>내 근무</h2>
@@ -323,46 +323,21 @@
       </section>
 
       <!-- ===================== 스왑하기: 단계별 시작 ===================== -->
-      <section id="swapGuide" class="view">
-        <div class="flow-home">
-          <div class="flow-home-head">
-            <h2>스왑하기</h2>
-            <p>원하는 메뉴를 선택하세요.</p>
+      <section id="swapGuide" class="view is-active">
+        <div class="home-posts">
+          <div class="home-posts-head">
+            <h2>올라온 스왑글 <span id="homePostCount"></span></h2>
+            <button type="button" id="startPostFlow" class="primary-button">📤 내 스왑 올리기</button>
           </div>
-          <div class="flow-choice-grid">
-            <button type="button" id="startFindFlow" class="flow-choice-card">
-              <span class="flow-choice-icon">🔎</span>
-              <span>
-                <strong>올라온 스왑글 확인하기</strong>
-                <small>키워드로 찾거나 모든 스케줄을 봅니다.</small>
-              </span>
-              <b>열기 →</b>
-            </button>
-            <button type="button" id="startPostFlow" class="flow-choice-card">
-              <span class="flow-choice-icon">📤</span>
-              <span>
-                <strong>내 스왑 올리기</strong>
-                <small>내 근무를 선택해 스왑 글을 올립니다.</small>
-              </span>
-              <b>열기 →</b>
-            </button>
-            <button type="button" id="openMyPostsManager" class="flow-choice-card is-manage">
-              <span class="flow-choice-icon">📋</span>
-              <span>
-                <strong>내가 올린 스왑 관리</strong>
-                <small id="myPostMenuCount">서버에서 내 게시글을 확인합니다.</small>
-              </span>
-              <b>목록 →</b>
-            </button>
-            <button type="button" id="openPremiumAlertManager" class="flow-choice-card is-premium">
-              <span class="flow-choice-icon">🔔</span>
-              <span>
-                <strong>즐겨찾기 알림받기</strong>
-                <small>원하는 조건의 새 글 알림 · 무료</small>
-              </span>
-              <b>열기 →</b>
-            </button>
+          <form id="homeKeywordForm" class="find-keyword-form">
+            <input id="homeKeyword" type="search" placeholder="편명·공항·날짜 (예: 7C1107, KIX, 12/24)" autocomplete="off" />
+            <button type="submit" class="secondary-button">찾기</button>
+          </form>
+          <div class="home-links">
+            <button type="button" id="openMyPostsManager" class="secondary-button">📋 내가 올린 글<small id="myPostMenuCount"></small></button>
+            <button type="button" id="openPremiumAlertManager" class="secondary-button">⭐ 즐겨찾기 알림</button>
           </div>
+          <div id="homePostList"></div>
         </div>
       </section>
 
@@ -821,8 +796,8 @@
     </main>
 
     <nav class="bottom-tabs" aria-label="메인 메뉴">
-      <button class="tab is-active" data-tab="schedule">내 근무</button>
-      <button class="tab" data-tab="swapGuide">스왑하기</button>
+      <button class="tab is-active" data-tab="swapGuide">스왑하기</button>
+      <button class="tab" data-tab="schedule">내 근무</button>
       <button class="tab" data-tab="requests">요청<span id="reqTabBadge" class="tab-badge" hidden>0</span></button>
       <button class="tab" data-tab="friends">친구</button>
       <button class="tab" data-tab="profile">내 정보</button>
@@ -1050,26 +1025,26 @@
         document.body.appendChild(box);
       })();
     </script>
-    <script src="credit-policy.js?v=261"></script>
-    <script src="post-dates.js?v=261"></script>
-    <script src="schedule-continuity.js?v=261"></script>
-    <script src="request-disclosure.js?v=261"></script>
-    <script src="swap-usage.js?v=261"></script>
-    <script src="post-history.js?v=261"></script>
-    <script src="roster-sync.js?v=261"></script>
-    <script src="post-details.js?v=261"></script>
-    <script src="mogiji-policy.js?v=261"></script>
-    <script src="cabin-policy.js?v=261"></script>
-    <script src="release-notice.js?v=261"></script>
-    <script src="selection-flow.js?v=261"></script>
-    <script src="airport-aliases.js?v=261"></script>
-    <script src="grade-policy.js?v=261"></script>
-    <script src="crew-seniority.js?v=261"></script>
-    <script src="duty-window.js?v=261"></script>
-    <script src="activity-codes.js?v=261"></script>
-    <script src="duty-limits.js?v=261"></script>
-    <script src="rest-window.js?v=261"></script>
-    <script src="app.js?v=261"></script>
+    <script src="credit-policy.js?v=262"></script>
+    <script src="post-dates.js?v=262"></script>
+    <script src="schedule-continuity.js?v=262"></script>
+    <script src="request-disclosure.js?v=262"></script>
+    <script src="swap-usage.js?v=262"></script>
+    <script src="post-history.js?v=262"></script>
+    <script src="roster-sync.js?v=262"></script>
+    <script src="post-details.js?v=262"></script>
+    <script src="mogiji-policy.js?v=262"></script>
+    <script src="cabin-policy.js?v=262"></script>
+    <script src="release-notice.js?v=262"></script>
+    <script src="selection-flow.js?v=262"></script>
+    <script src="airport-aliases.js?v=262"></script>
+    <script src="grade-policy.js?v=262"></script>
+    <script src="crew-seniority.js?v=262"></script>
+    <script src="duty-window.js?v=262"></script>
+    <script src="activity-codes.js?v=262"></script>
+    <script src="duty-limits.js?v=262"></script>
+    <script src="rest-window.js?v=262"></script>
+    <script src="app.js?v=262"></script>
     <script>
       if ('serviceWorker' in navigator) {
         if (window.Capacitor && window.Capacitor.isNativePlatform()) {

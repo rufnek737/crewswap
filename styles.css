@@ -1479,3 +1479,15 @@ button.fc-cell.is-picked small, button.fc-cell.is-picked .fd-time { color: rgba(
 .hotel-card dt { color: var(--muted); }
 .hotel-card dd { margin: 0; overflow-wrap: anywhere; }
 .hotel-open { width: 100%; margin: 8px 0; }
+
+/* 메인 — 올라온 스왑글 */
+.home-posts-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.home-posts-head h2 { margin: 0; }
+.home-posts-head h2 span { color: var(--muted); font-size: 13px; font-weight: 400; }
+.home-post { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; padding: 12px 14px; margin-bottom: 8px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--text); text-align: left; }
+.home-post-main { display: grid; gap: 2px; min-width: 0; }
+.home-post-main small { color: var(--muted); overflow-wrap: anywhere; }
+.home-post-due { flex: none; color: var(--muted); }
+.home-links { display: flex; gap: 8px; margin: 8px 0 12px; }
+.home-links button { flex: 1; }
+.home-links small { margin-left: 4px; color: var(--muted); }
