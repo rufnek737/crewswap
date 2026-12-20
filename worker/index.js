@@ -1249,6 +1249,13 @@ async function closeFriendPostsWithoutRequest(env, match) {
   await savePostsIndex(env, idx);
 }
 
+// 스테이션 호텔 정보 — 승무원 숙소는 보안에 민감해 로그인한 실제 사용자에게만 준다(심사용 데모 계정 제외).
+async function handleHotelsGet(env, authEmail) {
+  if (!env.DB || DEMO_EMAILS.has(authEmail)) return json({ hotels: {} });
+  const { results } = await env.DB.prepare('SELECT code, data FROM hotels ORDER BY code').all();
+  return json({ hotels: Object.fromEntries(results.map(r => [r.code, JSON.parse(r.data)])) });
+}
+
 async function handlePostsPublic(env) {
   const idx = await getPostsIndex(env);
   // 지난 근무는 뺀다 — 마감 처리 전이라 active 로 남은 글이 있다. 날짜는 한국 시간 기준.
@@ -2850,6 +2857,7 @@ export default {
       else if (path === '/api/premium-alert-test') response = await handlePremiumAlertTest(env, auth.email, allowSandboxPro);
       else if (path === '/api/avoid-get') response = await handleAvoidGet(env, auth.email);
       else if (path === '/api/avoid-set') response = await handleAvoidSet(request, env, auth.email);
+      else if (path === '/api/hotels-get') response = await handleHotelsGet(env, auth.email);
       else if (path === '/api/crewconnex') response = await handleCrewConnex(request, env);
       else response = new Response('Not Found', { status: 404 });
     } catch (error) {

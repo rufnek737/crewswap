@@ -1467,3 +1467,15 @@ button.fc-cell.is-picked small, button.fc-cell.is-picked .fd-time { color: rgba(
 
 /* 로그인 창 닫기 ✕ */
 .dialog-close-x { position: absolute; top: 10px; right: 10px; z-index: 2; width: 36px; height: 36px; border: 0; border-radius: 50%; background: rgba(255,255,255,.25); color: #fff; font-size: 18px; line-height: 36px; cursor: pointer; }
+
+/* 레이오버 호텔 */
+.hotel-chip { padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--text); font-weight: 600; }
+.hotel-chip.is-on { background: var(--text); color: #fff; }
+.hotel-card { border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 14px; margin-top: 12px; }
+.hotel-card h3 { margin: 0; }
+.hotel-card p { margin: 8px 0 0; overflow-wrap: anywhere; }
+.hotel-card .hotel-updated { margin-top: 2px; color: var(--muted); font-size: 13px; }
+.hotel-card dl { display: grid; grid-template-columns: 6.5em 1fr; gap: 8px 10px; margin: 14px 0 0; font-size: 14px; line-height: 1.5; }
+.hotel-card dt { color: var(--muted); }
+.hotel-card dd { margin: 0; overflow-wrap: anywhere; }
+.hotel-open { width: 100%; margin: 8px 0; }

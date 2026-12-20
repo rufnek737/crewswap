@@ -3001,6 +3001,64 @@ function selectionHasPastDuty(schedules) {
   });
 }
 
+/* ====== 레이오버 호텔 ======
+   내용은 서버 DB 에만 있다(공개 저장소·웹 파일에 넣지 않는다). 해외에서 통신이 안 될 때를 위해
+   받은 내용을 계정별로 기기에 보관한다. */
+const HOTEL_CACHE_KEY = "crewswap_hotels";
+const HOTEL_FIELDS = [["toHotel", "공항→호텔"], ["toAirport", "호텔→공항"], ["meal", "식사"], ["wifi", "와이파이"], ["room", "객실"],
+  ["gymPool", "피트니스·수영장"], ["laundry", "세탁"], ["perks", "할인·편의"], ["family", "가족 동반"], ["entry", "입국 서류"], ["note", "참고"]];
+let _hotelCode = null, _hotelsAsked = false;
+
+function cachedHotels() {
+  try {
+    const c = JSON.parse(localStorage.getItem(HOTEL_CACHE_KEY) || "null");
+    return c && state.user.email && c.email === state.user.email ? c.hotels : {};
+  } catch { return {}; }
+}
+
+async function loadHotels() {
+  renderHotels();
+  try {
+    const res = await apiFetch(`${API_BASE}/api/hotels-get`);
+    if (!res.ok) return;
+    const { hotels } = await res.json();
+    localStorage.setItem(HOTEL_CACHE_KEY, JSON.stringify({ email: state.user.email, hotels }));
+    renderHotels();
+  } catch { /* 통신이 안 되면 보관해 둔 내용을 그대로 보여준다 */ }
+}
+
+function renderHotels() {
+  const hotels = cachedHotels();
+  const codes = Object.keys(hotels).sort();
+  $("#hotelChips").innerHTML = codes.map(c =>
+    `<button type="button" class="hotel-chip${c === _hotelCode ? " is-on" : ""}" data-hotel="${escapeHtml(c)}">${escapeHtml(c)}</button>`).join("");
+  const h = hotels[_hotelCode];
+  if (!h) {
+    $("#hotelDetail").innerHTML = `<p class="empty-state">${!codes.length ? "호텔 정보를 불러오지 못했어요. 로그인과 인터넷 연결을 확인해 주세요."
+      : _hotelCode ? `${escapeHtml(_hotelCode)} 호텔 정보는 아직 없어요.` : "위에서 공항을 골라 주세요."}</p>`;
+    return;
+  }
+  $("#hotelDetail").innerHTML = `<div class="hotel-card">
+    <h3>${escapeHtml(_hotelCode)} · ${escapeHtml(h.hotel)}</h3>
+    <p class="hotel-updated">최종 수정일 ${escapeHtml(h.updated)}</p>
+    <p><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${h.hotel.replace(/\s*\(.*\)/, "")} ${h.address}`)}" target="_blank" rel="noopener">📍 ${escapeHtml(h.address)}</a></p>
+    ${h.tel ? `<p><a href="tel:${escapeHtml(h.tel.replace(/[^+\d]/g, ""))}">📞 ${escapeHtml(h.tel)}</a></p>` : ""}
+    <dl>${HOTEL_FIELDS.filter(([k]) => h[k]).map(([k, label]) => `<dt>${label}</dt><dd>${escapeHtml(h[k])}</dd>`).join("")}</dl>
+  </div>`;
+}
+
+// 고른 근무에서 묵는 공항 — 체류 표시가 있거나, 도착한 곳에서 다음 근무를 시작하는 경우.
+function layoverStations(ss) {
+  // 처음 쓰는 기기는 보관본이 없다 — 한 번만 받아 온 뒤 다시 그린다.
+  if (!_hotelsAsked && state.sessionToken && !Object.keys(cachedHotels()).length) {
+    _hotelsAsked = true;
+    loadHotels().then(() => { if (Object.keys(cachedHotels()).length) renderSelection(); });
+  }
+  const legs = ss.filter(s => s.dep && s.arr);
+  const codes = ss.map(s => s.layoverAirport).concat(legs.slice(1).map((s, i) => legs[i].arr === s.dep ? s.dep : null));
+  return [...new Set(codes)].filter(c => c && cachedHotels()[c]);
+}
+
 function renderSelection() {
   const ss = selectedSchedules();
   const has = ss.length > 0;
@@ -3062,6 +3120,7 @@ function renderSelection() {
   $("#selectedSummary").innerHTML = `
     ${groups.length > 1 ? `<div class="split-notice">📌 패턴마다 따로 올라가 <strong>${groups.length}개의 별개 스왑</strong>으로 나뉘어 등록됩니다${isPremiumUser() ? "" : ` · <strong>${groups.length}크레딧</strong> 사용`}</div>` : ""}
     ${patternHtml}
+    ${groups.flatMap(layoverStations).filter((c, i, a) => a.indexOf(c) === i).map(c => `<button type="button" class="secondary-button hotel-open" data-hotel="${c}">🏨 ${c} 호텔 정보</button>`).join("")}
     <div class="selected-list">
       ${ss.map(s => {
         return `
@@ -6338,7 +6397,7 @@ function switchTab(name, { preserveSelection = false } = {}) {
   state.managingMyPosts = name === "myPostsManager";
   // "스왑하기" 하나로 묶인 find/post는 같은 하단 탭(data-tab="find")을 함께 활성화
   const SWAP_VIEWS = ["swapGuide", "find", "post", "myPostsManager", "premiumAlerts"];
-  const bottomActive = SWAP_VIEWS.includes(name) ? "swapGuide" : name === "crewAlert" ? "schedule" : name;
+  const bottomActive = SWAP_VIEWS.includes(name) ? "swapGuide" : ["crewAlert", "hotels"].includes(name) ? "schedule" : name;
   $$(".tab").forEach(t => t.classList.toggle("is-active", t.dataset.tab === bottomActive));
   $$(".view").forEach(v => v.classList.toggle("is-active", v.id === name));
   // 사용자·크레딧 헤더는 모든 메뉴에서 숨기고 알림종만 화면에 고정한다.
@@ -6349,6 +6408,7 @@ function switchTab(name, { preserveSelection = false } = {}) {
   if (name === "premiumAlerts") renderSavedSearches();
   if (name === "crewAlert") renderAvoidBox();
   if (name === "friends") loadFriends();
+  if (name === "hotels") loadHotels();
   if (name === "myPostsManager") fetchMyPosts();
   // 하단 탭 등으로 요청함을 직접 열면 전체 목록을 보여준다.
   // (알림에서 들어오는 경로는 switchTab 이후에 focusedRequestId를 세팅한다.)
@@ -6476,6 +6536,10 @@ function bindEvents() {
     setTimeout(() => document.getElementById("couponShop")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
   });
   $("#openAvoidAlert")?.addEventListener("click", openAvoidAlert);
+  $("#hotelsBack")?.addEventListener("click", () => switchTab("schedule"));
+  $("#openHotels")?.addEventListener("click", () => switchTab("hotels"));
+  $("#hotelChips")?.addEventListener("click", e => { const c = e.target.closest("[data-hotel]")?.dataset.hotel; if (c) { _hotelCode = c; renderHotels(); } });
+  $("#selectedSummary")?.addEventListener("click", e => { const c = e.target.closest("[data-hotel]")?.dataset.hotel; if (c) { _hotelCode = c; switchTab("hotels", { preserveSelection: true }); } });
   $("#crewAlertBack")?.addEventListener("click", () => switchTab("schedule"));
   $("#openFriends")?.addEventListener("click", () => { resetScheduleSelection(false); switchTab("friends"); });
   $("#friendsBack")?.addEventListener("click", () => switchTab("schedule"));
@@ -7893,7 +7957,7 @@ async function pullSchedulesFromServer() {
 // 로그아웃 — 이 기기 로컬 세션만 종료 (서버 계정·정보는 유지)
 function logout() {
   if (!confirm("로그아웃할까요? 이 기기에서만 로그아웃되며 계정 정보는 유지됩니다.")) return;
-  try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+  try { localStorage.removeItem(STORAGE_KEY); localStorage.removeItem(HOTEL_CACHE_KEY); } catch (e) {}
   location.reload();
 }
 
