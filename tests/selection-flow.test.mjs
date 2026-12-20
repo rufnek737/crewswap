@@ -164,9 +164,8 @@ test("the usage guide describes the current guided swap flow", () => {
   assert.match(app, /1\. 내 근무 확인/);
   assert.match(app, /3\. 내 스왑 올리기/);
   assert.match(app, /4\. 요청과 의향 묻기/);
-  assert.match(app, /8\. PRO 편의 기능/);
-  assert.match(app, /스왑 등록·정식 요청 크레딧은 무제한/);
-  assert.match(app, /등록한 분과 같은 편조가 되는 스왑은 누구나\(무료\) 최종 확정 전에 알림/);
+  assert.match(app, /8\. ⭐ 즐겨찾기 알림받기/);
+  assert.match(app, /10\. 🚨 급구 쿠폰/);
   assert.match(app, /실명·사번·연락처는 상호 수락 후에만 공개/);
 });
 
@@ -177,7 +176,7 @@ test("the final Q&A matches the current privacy, credit, and PRO policies", () =
   assert.match(app, /서로 스왑을 수락한 후 공개됩니다/);
   assert.match(app, /매월 3크레딧이 제공되고 이월되지는 않습니다/);
   assert.match(app, /매칭 없이 마감되면 50%가 자동 환급/);
-  assert.match(app, /현재는 PRO를 포함한 모든 기능을 무료로 이용/);
+  assert.match(app, /즐겨찾기 알림받기는 무엇인가요/);
   assert.match(app, /스왑을 서로 수락한 후 확인할 수 있습니다/);
   assert.match(app, /월 2회, 연 12회까지/);
   assert.match(app, /같은 계정으로 로그인하면 스케줄, 프로필, 스왑 내역, 크레딧 등이 복원/);

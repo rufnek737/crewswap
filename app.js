@@ -15,8 +15,8 @@ const API_BASE = "https://api.rufnekcrew.com";
 // 문의가 들어왔을 때 어느 버전을 쓰는지 확인하는 용도이자, 새 빌드가 기기에 제대로
 // 반영됐는지 판별하는 기준이기도 하다(빌드 번호는 Debug/Release가 공유해 구분이 안 됨).
 // 코드를 배포할 때마다 날짜를 갱신할 것.
-const APP_VERSION = "1.3.1";
-const APP_RELEASE_DATE = "2026.12.04";
+const APP_VERSION = "1.3.2";
+const APP_RELEASE_DATE = "2026.12.20";
 const PUBLIC_API_PATHS = new Set([
   "/api/send-verify", "/api/check-verify", "/api/user-signup", "/api/user-login",
   "/api/user-reset-password", "/api/posts-public", "/api/premium-alert-config",
@@ -455,33 +455,31 @@ function createMockRequests() {
   };
 }
 
+// 듀티스왑 사용법 영상 주소. 비어 있으면 사용 안내 공지에 영상 버튼이 안 나온다.
+const GUIDE_VIDEO_URL = "https://youtu.be/-qFqoybsZN4";
+
 function createMockAlerts() {
   const alerts = [
     { id:"confirm", kind:"announce", title:"⚠️ 스왑은 회사 승인으로 확정됩니다", date:"2026.09.05",
       body:"이 앱은 조건이 맞는 상대를 찾고 서로 확인하는 단계까지를 돕습니다. 앱에서 상호 수락했다고 근무가 바뀌지는 않습니다.\n\n· 실제 스케줄 변경은 회사 시스템(J-CREW) 신청과 승인으로만 확정됩니다.\n· 앱의 상호 수락은 두 사람의 의사 확인일 뿐, 회사 승인이 아닙니다.\n· 규정 자동 확인은 보조 기능입니다. 원본 일정과 최신 회사 규정을 함께 확인해주세요.",
       time:"공지" },
     { id:"guide", kind:"announce", title:"📢 듀티스왑 사용 안내", date:"2026.08.03",
-      body:"1. 내 근무 확인\nCrewConnex에 로그인해 스케줄을 불러오면 달력에서 근무와 세부 일정을 확인할 수 있습니다.\n\n2. 올라온 스왑글 확인하기\n편명·공항·날짜 키워드로 찾거나 모든 스케줄을 볼 수 있습니다. 글을 누르면 쇼업 시간과 비행 일정을 자세히 확인할 수 있습니다. 친구가 올린 글은 실명으로 표시됩니다.\n\n3. 내 스왑 올리기\n내가 바꾸고 싶은 근무와 원하는 조건을 선택해 등록합니다. 등록한 글은 ‘내가 올린 스왑 관리’에서 수정·취소·삭제할 수 있고, 날짜가 지난 글은 목록에서 자동으로 정리됩니다.\n\n4. 요청과 의향 묻기\n정식 요청은 내 근무를 제안해 교환을 요청하는 기능입니다. 의향 묻기는 크레딧 없이 상대방의 교환 의사부터 확인하는 기능입니다.\n\n5. 요청 확인\n‘요청’ 메뉴에서 받은 요청과 보낸 요청을 확인합니다. 필요한 경우 서로의 달력을 비교해 교환할 일정을 선택할 수 있습니다.\n\n6. 규정 및 개인정보\n앱이 휴식시간과 스왑 규정을 확인하며, 교환할 수 없는 일정은 사유와 함께 알려줍니다. 실명·사번·연락처는 상호 수락 후에만 공개됩니다(친구 사이에는 실명이 처음부터 표시됩니다).\n\n7. 최종 변경\n상호 수락 후 실제 스케줄 변경은 회사 시스템을 통해 최종 신청해야 합니다.\n\n8. PRO 알림\n원하는 스왑 조건을 저장하면 앱을 열지 않아도 조건에 맞는 새 글 알림을 받을 수 있습니다.\n\n9. 친구 스케줄\n「👥 친구」 탭에서 서로 수락한 친구와 전체 스케줄을 공유하고, 친구 스케줄에서 바로 스왑을 요청할 수 있습니다.",
+      body:"1. 내 근무 확인\nCrewConnex에 로그인해 스케줄을 불러오면 달력에서 근무와 세부 일정을 확인할 수 있습니다.\n\n2. 올라온 스왑글 확인하기\n편명·공항·날짜 키워드로 찾거나 모든 스케줄을 볼 수 있습니다. 글을 누르면 쇼업 시간과 비행 일정을 자세히 확인할 수 있습니다. 친구가 올린 글은 실명으로 표시됩니다.\n\n3. 내 스왑 올리기\n내가 바꾸고 싶은 근무와 원하는 조건을 선택해 등록합니다. 등록한 글은 ‘내가 올린 스왑 관리’에서 수정·취소·삭제할 수 있고, 날짜가 지난 글은 목록에서 자동으로 정리됩니다.\n\n4. 요청과 의향 묻기\n정식 요청은 내 근무를 제안해 교환을 요청하는 기능입니다. 의향 묻기는 크레딧 없이 상대방의 교환 의사부터 확인하는 기능입니다.\n\n5. 요청 확인\n‘요청’ 메뉴에서 받은 요청과 보낸 요청을 확인합니다. 필요한 경우 서로의 달력을 비교해 교환할 일정을 선택할 수 있습니다.\n\n6. 규정 및 개인정보\n앱이 휴식시간과 스왑 규정을 확인하며, 교환할 수 없는 일정은 사유와 함께 알려줍니다. 실명·사번·연락처는 상호 수락 후에만 공개됩니다(친구 사이에는 실명이 처음부터 표시됩니다).\n\n7. 최종 변경\n상호 수락 후 실제 스케줄 변경은 회사 시스템을 통해 최종 신청해야 합니다.\n\n8. ⭐ 즐겨찾기 알림받기\n원하는 조건을 저장하면 앱을 열지 않아도 새 글 알림을 받을 수 있습니다. 무료입니다.\n\n9. 👥 친구 스케줄\n「👥 친구」 탭에서 서로 수락한 친구와 전체 스케줄을 공유하고, 친구 스케줄에서 바로 스왑을 요청할 수 있습니다.\n\n10. 🚨 급구 쿠폰\n마감이 급한 스왑을 급구로 올리면 조건이 맞는 승무원에게 바로 알림이 갑니다. 쿠폰은 매달 1장 무료로 지급됩니다.\n\n11. 🏨 레이오버 호텔\n내 근무 화면에서 공항별 호텔의 셔틀·식사·편의 정보를 볼 수 있습니다. 달력에서 레이오버 근무를 누르면 그 공항의 호텔을 바로 열 수 있습니다.",
       time:"공지" },
     { id:"qna", kind:"announce", title:"❓ 자주 묻는 질문", date:"2026.08.21",
-      body:"Q1. 스왑 올리기, 의향 묻기, 요청하기는 어떻게 다른가요?\n· 스왑 올리기: 바꾸고 싶은 내 근무를 게시하는 기능\n· 의향 묻기: 크레딧 없이 상대방의 교환 의사를 먼저 확인하는 기능\n· 요청하기: 크레딧을 사용해 정식으로 근무교환을 제안하는 기능\n\nQ2. 스왑을 요청하면 내 스케줄이 모두 공개되나요?\n같은 날짜의 근무를 1:1로 교환할 때는 제안한 근무만 보입니다.\n다만 날짜가 맞지 않거나 상대가 받을 근무를 직접 골라야 할 때는 그달의 내 스케줄이 공개됩니다. 공개하고 싶지 않은 날짜는 '내 스케줄 숨기기'로 설정할 수 있습니다.\n\nQ3. 실명, 사번, 연락처는 언제 공개되나요?\n서로 스왑을 수락한 후 공개됩니다. 그전에는 닉네임, 베이스, 직책만 표시됩니다.\n친구로 연결된 경우에는 실명이 보입니다. 공개된 정보는 회사 스왑 진행 목적으로만 사용해야 합니다.\n\nQ4. 규정 경고가 뜨면 스왑을 요청할 수 없나요?\n항목에 따라 다릅니다.\n휴식시간, 모기지 휴무, 포지션·등급, OFF 맞교환(양쪽 OFF 수가 줄지 않아야 함), 신청 마감, 스왑 횟수(객실)에 맞지 않으면 해당 날짜와 사유가 표시되고 요청이 제한됩니다.\n공휴일·특수공항처럼 확인이 필요한 항목은 경고만 표시되며 진행할 수 있습니다.\n단, 최종 진행 전에는 반드시 회사 규정을 다시 확인해주세요.\n\nQ5. 요청이나 의향을 거절하면 상대에게 어떻게 표시되나요?\n일반 거절은 '개인 사정으로 진행이 어렵다'고 안내됩니다.\n규정상 불가능한 경우에는 문제가 되는 날짜와 규정 사유가 전달됩니다.\n\nQ6. 서로 수락하면 스왑이 완료되나요?\n아니요. 상호 수락 후 회사 시스템에서 별도로 승인을 받아야 합니다.\n일반 스왑은 글을 올린 사람이, 친구 스케줄에서 요청한 스왑은 요청한 사람이 회사에 신청합니다.\n\nQ7. 무료 크레딧은 어떻게 사용하나요?\n스왑 글 등록과 정식 요청에 각각 1크레딧이 사용되며, 의향 묻기는 크레딧 없이 할 수 있습니다.\n매월 3크레딧이 제공되고 이월되지는 않습니다. 현재는 모든 기능이 무료로 운영되어 크레딧도 무제한 사용할 수 있습니다.\n\nQ8. 취소하거나 마감되면 크레딧이 돌아오나요?\n진행 전 글을 취소하면 등록에 사용한 크레딧이 최대 3개 한도 내에서 복원됩니다.\n매칭 없이 마감되면 50%가 자동 환급됩니다.\n\nQ9. 무료와 PRO의 차이는 무엇인가요?\nPRO는 원하는 조건의 새 스왑 글을 푸시 알림으로 받고, 스왑 등록과 요청을 크레딧 제한 없이 이용하는 기능입니다.\n현재는 PRO를 포함한 모든 기능을 무료로 이용할 수 있습니다.\n\nQ10. 앱을 닫아도 즐겨찾기 알림을 받을 수 있나요?\n네. 알림 권한을 켜고 '⭐ 즐겨찾기 알림받기'에 조건을 저장하면 앱을 닫아도 알림이 옵니다.\n단, 휴대폰 설정이나 네트워크 상태에 따라 알림이 지연될 수 있습니다.\n\nQ11. 스왑 횟수에 제한이 있나요?\n객실승무원은 상호 수락된 스왑을 기준으로 월 2회, 연 12회까지 가능합니다. 한도 초과 시 요청이 제한됩니다.\n운항승무원은 현재 별도의 횟수 제한이 없습니다.\n\nQ12. 달력의 👀, ⚠️는 무슨 뜻인가요?\n· 👀 숫자: 해당 날짜에 등록된 스왑 글 수\n· ⚠️: 근무 규정상 주의가 필요한 날짜\n실제 교환 가능 여부는 요청 단계에서 다시 확인됩니다.\n\nQ13. 휴대폰을 바꾸거나 앱을 삭제해도 정보가 남나요?\n네. 같은 계정으로 로그인하면 스케줄, 프로필, 스왑 내역, 크레딧 등이 복원됩니다.\nCrewConnex에서 불러온 근무표도 다른 기기와 동기화됩니다. 단, 회원 탈퇴 시에는 정보가 삭제됩니다.\n\nQ14. 편조구성원은 언제 확인할 수 있나요?\n스왑을 서로 수락한 후 확인할 수 있습니다.\n'나만의 편조 알림'에 최대 2명을 등록하면 같은 편조가 되는 경우 미리 안내받을 수 있습니다.\n단, 편조가 미정이거나 정보가 없는 근무는 표시되지 않을 수 있습니다.\n\nQ15. 표시된 편조구성원이 실제와 다를 수도 있나요?\n네. 스왑 글 등록 또는 요청 당시의 정보를 기준으로 표시되기 때문에 이후 변경될 수 있습니다.\n스왑 전 회사 시스템에서 최신 편조를 확인해주세요.\n\nQ16. 급구는 무엇인가요?\n마감이 임박한 스왑을 빠르게 구하는 기능입니다. 조건이 맞는 승무원에게 즉시 알림이 발송되며, 등록 시 쿠폰 1장이 사용됩니다.\n무료 쿠폰은 매월 지급되고 이월되지 않습니다.\n\nQ17. 급구에 응하면 어떤 보상을 받나요?\n회사 상신이 완료되면 급구 쿠폰 0.5장을 받습니다.\n급구를 두 번 도와주면 쿠폰 1장으로 내 급구 글을 올릴 수 있습니다.\n\nQ18. 급구가 매칭되지 않으면 쿠폰은 어떻게 되나요?\n마감일까지 매칭되지 않으면 쿠폰 1장이 복구됩니다.\n단, 마감 전 직접 취소하면 복구되지 않습니다.\n\nQ19. 지금 무료로 이용할 수 있는 기능은 무엇인가요?\n모든 기능이 무료입니다. PRO 알림과 무제한 크레딧도 자유롭게 이용할 수 있습니다.\n급구 쿠폰은 매월 1장씩 지급되며, 구매 버튼은 표시되지 않습니다.\n\nQ20. '나만의 편조 알림'은 무엇인가요?\n같은 편조가 되는지 미리 확인하고 싶은 사람을 최대 2명까지 등록하는 무료 기능입니다.\n해당 인원과 같은 편조가 되는 스왑에는 🔔 표시가 뜨고, 최종 진행 전 확인창으로 알려줍니다.\n등록한 이름은 다른 사람에게 공개되지 않으며, '내 근무' 화면에서 관리할 수 있습니다.\n\nQ21. 친구 스케줄은 무엇인가요?\n서로 친구를 수락하면 근무표를 공유하고 비교할 수 있는 기능입니다.\n'👥 친구' 탭에서 실명이나 사번을 정확히 입력해 검색하고 신청할 수 있으며, 최대 50명까지 친구로 등록할 수 있습니다.\n한 화면에서 최대 5명의 스케줄을 비교할 수 있고, 편명·구간·시간은 공유되지만 편조구성원은 공개되지 않습니다.\n\nQ22. 친구 스케줄에서 바로 스왑을 요청할 수 있나요?\n네. 친구의 근무와 내 근무를 선택해 바로 요청할 수 있습니다. 연박 근무는 패턴 단위로 선택됩니다.\nOFF는 양쪽의 개수가 줄지 않는 조건에서 교환할 수 있으며, 휴가·훈련·지상근무는 제외됩니다.\n일반 스왑과 동일한 규정이 적용되고, 상호 수락 후에는 요청한 사람이 회사에 신청합니다.\n\nQ23. '친구가 내 스케줄 보고 스왑 요청 허용'은 무엇인가요?\n친구가 내 스케줄을 보고, 게시판에 올리지 않은 근무에도 스왑을 요청할 수 있도록 하는 설정입니다.\n설정을 꺼도 친구는 내 스케줄을 볼 수 있으며, 내가 직접 올린 스왑 글에는 계속 요청할 수 있습니다.",
+      body:"Q1. 스왑 올리기, 의향 묻기, 요청하기는 어떻게 다른가요?\n· 스왑 올리기: 바꾸고 싶은 내 근무를 게시하는 기능\n· 의향 묻기: 크레딧 없이 상대방의 교환 의사를 먼저 확인하는 기능\n· 요청하기: 크레딧을 사용해 정식으로 근무교환을 제안하는 기능\n\nQ2. 스왑을 요청하면 내 스케줄이 모두 공개되나요?\n같은 날짜의 근무를 1:1로 교환할 때는 제안한 근무만 보입니다.\n다만 날짜가 맞지 않거나 상대가 받을 근무를 직접 골라야 할 때는 그달의 내 스케줄이 공개됩니다. 공개하고 싶지 않은 날짜는 '내 스케줄 숨기기'로 설정할 수 있습니다.\n\nQ3. 실명, 사번, 연락처는 언제 공개되나요?\n서로 스왑을 수락한 후 공개됩니다. 그전에는 닉네임, 베이스, 직책만 표시됩니다.\n친구로 연결된 경우에는 실명이 보입니다. 공개된 정보는 회사 스왑 진행 목적으로만 사용해야 합니다.\n\nQ4. 규정 경고가 뜨면 스왑을 요청할 수 없나요?\n항목에 따라 다릅니다.\n휴식시간, 모기지 휴무, 포지션·등급, OFF 맞교환(양쪽 OFF 수가 줄지 않아야 함), 신청 마감, 스왑 횟수(객실)에 맞지 않으면 해당 날짜와 사유가 표시되고 요청이 제한됩니다.\n공휴일·특수공항처럼 확인이 필요한 항목은 경고만 표시되며 진행할 수 있습니다.\n단, 최종 진행 전에는 반드시 회사 규정을 다시 확인해주세요.\n\nQ5. 요청이나 의향을 거절하면 상대에게 어떻게 표시되나요?\n일반 거절은 '개인 사정으로 진행이 어렵다'고 안내됩니다.\n규정상 불가능한 경우에는 문제가 되는 날짜와 규정 사유가 전달됩니다.\n\nQ6. 서로 수락하면 스왑이 완료되나요?\n아니요. 상호 수락 후 회사 시스템에서 별도로 승인을 받아야 합니다.\n일반 스왑은 글을 올린 사람이, 친구 스케줄에서 요청한 스왑은 요청한 사람이 회사에 신청합니다.\n\nQ7. 무료 크레딧은 어떻게 사용하나요?\n스왑 글 등록과 정식 요청에 각각 1크레딧이 사용되며, 의향 묻기는 크레딧 없이 할 수 있습니다.\n매월 3크레딧이 제공되고 이월되지는 않습니다. 현재는 모든 기능이 무료로 운영되어 크레딧도 무제한 사용할 수 있습니다.\n\nQ8. 취소하거나 마감되면 크레딧이 돌아오나요?\n진행 전 글을 취소하면 등록에 사용한 크레딧이 최대 3개 한도 내에서 복원됩니다.\n매칭 없이 마감되면 50%가 자동 환급됩니다.\n\nQ9. 즐겨찾기 알림받기는 무엇인가요?\n원하는 조건(공항·근무 유형·박수)을 저장해 두면, 조건에 맞는 새 스왑 글이 올라올 때 푸시 알림으로 알려드립니다. 무료입니다.\n\nQ10. 앱을 닫아도 즐겨찾기 알림을 받을 수 있나요?\n네. 알림 권한을 켜고 '⭐ 즐겨찾기 알림받기'에 조건을 저장하면 앱을 닫아도 알림이 옵니다.\n단, 휴대폰 설정이나 네트워크 상태에 따라 알림이 지연될 수 있습니다.\n\nQ11. 스왑 횟수에 제한이 있나요?\n객실승무원은 상호 수락된 스왑을 기준으로 월 2회, 연 12회까지 가능합니다. 한도 초과 시 요청이 제한됩니다.\n운항승무원은 현재 별도의 횟수 제한이 없습니다.\n\nQ12. 달력의 👀, ⚠️는 무슨 뜻인가요?\n· 👀 숫자: 해당 날짜에 등록된 스왑 글 수\n· ⚠️: 근무 규정상 주의가 필요한 날짜\n실제 교환 가능 여부는 요청 단계에서 다시 확인됩니다.\n\nQ13. 휴대폰을 바꾸거나 앱을 삭제해도 정보가 남나요?\n네. 같은 계정으로 로그인하면 스케줄, 프로필, 스왑 내역, 크레딧 등이 복원됩니다.\nCrewConnex에서 불러온 근무표도 다른 기기와 동기화됩니다. 단, 회원 탈퇴 시에는 정보가 삭제됩니다.\n\nQ14. 편조구성원은 언제 확인할 수 있나요?\n스왑을 서로 수락한 후 확인할 수 있습니다.\n'나만의 편조 알림'에 최대 2명을 등록하면 같은 편조가 되는 경우 미리 안내받을 수 있습니다.\n단, 편조가 미정이거나 정보가 없는 근무는 표시되지 않을 수 있습니다.\n\nQ15. 표시된 편조구성원이 실제와 다를 수도 있나요?\n네. 스왑 글 등록 또는 요청 당시의 정보를 기준으로 표시되기 때문에 이후 변경될 수 있습니다.\n스왑 전 회사 시스템에서 최신 편조를 확인해주세요.\n\nQ16. 급구는 무엇인가요?\n마감이 임박한 스왑을 빠르게 구하는 기능입니다. 조건이 맞는 승무원에게 즉시 알림이 발송되며, 등록 시 쿠폰 1장이 사용됩니다.\n무료 쿠폰은 매월 지급되고 이월되지 않습니다.\n\nQ17. 급구에 응하면 어떤 보상을 받나요?\n회사 상신이 완료되면 급구 쿠폰 0.5장을 받습니다.\n급구를 두 번 도와주면 쿠폰 1장으로 내 급구 글을 올릴 수 있습니다.\n\nQ18. 급구가 매칭되지 않으면 쿠폰은 어떻게 되나요?\n마감일까지 매칭되지 않으면 쿠폰 1장이 복구됩니다.\n단, 마감 전 직접 취소하면 복구되지 않습니다.\n\nQ19. 지금 무료로 이용할 수 있는 기능은 무엇인가요?\n모든 기능이 무료입니다. 즐겨찾기 알림받기와 무제한 크레딧도 자유롭게 이용할 수 있습니다.\n급구 쿠폰은 매월 1장씩 지급되며, 구매 버튼은 표시되지 않습니다.\n\nQ20. '나만의 편조 알림'은 무엇인가요?\n같은 편조가 되는지 미리 확인하고 싶은 사람을 최대 2명까지 등록하는 무료 기능입니다.\n해당 인원과 같은 편조가 되는 스왑에는 🔔 표시가 뜨고, 최종 진행 전 확인창으로 알려줍니다.\n등록한 이름은 다른 사람에게 공개되지 않으며, '내 근무' 화면에서 관리할 수 있습니다.\n\nQ21. 친구 스케줄은 무엇인가요?\n서로 친구를 수락하면 근무표를 공유하고 비교할 수 있는 기능입니다.\n'👥 친구' 탭에서 실명이나 사번을 정확히 입력해 검색하고 신청할 수 있으며, 최대 50명까지 친구로 등록할 수 있습니다.\n한 화면에서 최대 5명의 스케줄을 비교할 수 있고, 편명·구간·시간은 공유되지만 편조구성원은 공개되지 않습니다.\n\nQ22. 친구 스케줄에서 바로 스왑을 요청할 수 있나요?\n네. 친구의 근무와 내 근무를 선택해 바로 요청할 수 있습니다. 연박 근무는 패턴 단위로 선택됩니다.\nOFF는 양쪽의 개수가 줄지 않는 조건에서 교환할 수 있으며, 휴가·훈련·지상근무는 제외됩니다.\n일반 스왑과 동일한 규정이 적용되고, 상호 수락 후에는 요청한 사람이 회사에 신청합니다.\n\nQ23. '친구가 내 스케줄 보고 스왑 요청 허용'은 무엇인가요?\n친구가 내 스케줄을 보고, 게시판에 올리지 않은 근무에도 스왑을 요청할 수 있도록 하는 설정입니다.\n설정을 꺼도 친구는 내 스케줄을 볼 수 있으며, 내가 직접 올린 스왑 글에는 계속 요청할 수 있습니다.\n\nQ24. 레이오버 호텔 정보는 어디서 보나요?\n'내 근무' 화면의 '🏨 레이오버 호텔'에서 공항을 고르면 됩니다. 로그인한 사용자만 볼 수 있습니다.\n한 번 불러온 정보는 휴대폰에 저장되어 인터넷이 안 될 때도 볼 수 있습니다.\n공항마다 최종 수정일이 표시되며, 이후 바뀐 내용이 있을 수 있으니 지점이나 호텔에 확인해주세요.",
       time:"공지" },
   ];
+  // 사용 안내는 영상으로 대신한다(2026-12-04 Kay) — 영상이 나오면 GUIDE_VIDEO_URL 에 주소만 넣는다.
   const guide = alerts.find(item => item.id === "guide");
-  if (guide) {
-    guide.body = guide.body.replace(
-      "8. PRO 알림\n원하는 스왑 조건을 저장하면 앱을 열지 않아도 조건에 맞는 새 글 알림을 받을 수 있습니다.",
-      "8. PRO 편의 기능\n원하는 스왑 조건을 저장하면 앱을 열지 않아도 새 글 알림을 받을 수 있습니다. 스왑 등록·정식 요청 크레딧은 무제한이며, 등록한 분과 같은 편조가 되는 스왑은 누구나(무료) 최종 확정 전에 알림을 받을 수 있습니다."
-    );
-  }
+  if (guide && GUIDE_VIDEO_URL) guide.videoUrl = GUIDE_VIDEO_URL;
   // 본문은 위에 확정본으로 둔다. 예전에는 여기서 .replace()로 문구를 덧칠했는데,
   // 찾는 문자열에 뒤 항목까지 딸려 들어가 Q16 이후가 통째로 지워진 적이 있다.
   const qna = alerts.find(item => item.id === "qna");
-  if (qna) qna.date = "2026.11.22";
-  const releaseAnnouncement = window.CrewSwapReleaseNotice?.announcement();
+  if (qna) qna.date = "2026.12.20";
   const whatsNewAnnouncement = window.CrewSwapReleaseNotice?.whatsNewAnnouncement();
   if (whatsNewAnnouncement) alerts.unshift(whatsNewAnnouncement);
-  if (releaseAnnouncement) alerts.unshift(releaseAnnouncement);
+  // 「듀티스왑 모든 기능 무료」 공지는 What's New 와 겹쳐 공지함에서 뺐다(2026-12-04 Kay).
   return alerts;
 }
 
@@ -2420,7 +2418,7 @@ async function sendFriendSwap() {
   // 걸리면 보내지 않는다. 친구 쪽은 친구가 수락할 때 같은 검사가 다시 돈다(서버도 한 번 더).
   const issue = friendSwapIssue(post);
   friendsState.swapMsg = issue;
-  if (issue) { renderFriends(); return; }
+  if (issue) { cancelFriendPost(post.id); renderFriends(); return; }
   // 내가 줄 근무 — 일반 1:1 요청과 같은 모양(offered)으로 만든다. 편조는 내 근무라 원본에서 붙인다.
   const picks = friendsState.pickMine;
   const entries = validationRosterSnapshot().filter(s => picks.has(fdKey(s))).map(e => {
@@ -2428,8 +2426,13 @@ async function sendFriendSwap() {
     return src?.crewComposition ? { ...e, crewComposition: src.crewComposition } : e;
   });
   const offer = offeredFromRosterDays(entries);
-  if (!offer) { showToast("내 근무를 다시 골라 주세요"); return; }
+  if (!offer) { cancelFriendPost(post.id); showToast("내 근무를 다시 골라 주세요"); return; }
   openRequestModal(post.id, offer);
+}
+
+// 보내지 않고 닫은 친구 요청 — 서버에 만들어 둔 글을 내린다. 이미 요청이 간 글은 서버가 남겨 둔다.
+function cancelFriendPost(postId) {
+  if (String(postId || "").startsWith("FP-")) friendsApi("friends-swap-cancel", { postId }).catch(() => {});
 }
 
 function friendSwapIssue(post) {
@@ -2998,6 +3001,64 @@ function selectionHasPastDuty(schedules) {
   });
 }
 
+/* ====== 레이오버 호텔 ======
+   내용은 서버 DB 에만 있다(공개 저장소·웹 파일에 넣지 않는다). 해외에서 통신이 안 될 때를 위해
+   받은 내용을 계정별로 기기에 보관한다. */
+const HOTEL_CACHE_KEY = "crewswap_hotels";
+const HOTEL_FIELDS = [["toHotel", "공항→호텔"], ["toAirport", "호텔→공항"], ["meal", "식사"], ["wifi", "와이파이"], ["room", "객실"],
+  ["gymPool", "피트니스·수영장"], ["laundry", "세탁"], ["perks", "할인·편의"], ["family", "가족 동반"], ["entry", "입국 서류"], ["note", "참고"]];
+let _hotelCode = null, _hotelsAsked = false;
+
+function cachedHotels() {
+  try {
+    const c = JSON.parse(localStorage.getItem(HOTEL_CACHE_KEY) || "null");
+    return c && state.user.email && c.email === state.user.email ? c.hotels : {};
+  } catch { return {}; }
+}
+
+async function loadHotels() {
+  renderHotels();
+  try {
+    const res = await apiFetch(`${API_BASE}/api/hotels-get`);
+    if (!res.ok) return;
+    const { hotels } = await res.json();
+    localStorage.setItem(HOTEL_CACHE_KEY, JSON.stringify({ email: state.user.email, hotels }));
+    renderHotels();
+  } catch { /* 통신이 안 되면 보관해 둔 내용을 그대로 보여준다 */ }
+}
+
+function renderHotels() {
+  const hotels = cachedHotels();
+  const codes = Object.keys(hotels).sort();
+  $("#hotelChips").innerHTML = codes.map(c =>
+    `<button type="button" class="hotel-chip${c === _hotelCode ? " is-on" : ""}" data-hotel="${escapeHtml(c)}">${escapeHtml(c)}</button>`).join("");
+  const h = hotels[_hotelCode];
+  if (!h) {
+    $("#hotelDetail").innerHTML = `<p class="empty-state">${!codes.length ? "호텔 정보를 불러오지 못했어요. 로그인과 인터넷 연결을 확인해 주세요."
+      : _hotelCode ? `${escapeHtml(_hotelCode)} 호텔 정보는 아직 없어요.` : "위에서 공항을 골라 주세요."}</p>`;
+    return;
+  }
+  $("#hotelDetail").innerHTML = `<div class="hotel-card">
+    <h3>${escapeHtml(_hotelCode)} · ${escapeHtml(h.hotel)}</h3>
+    <p class="hotel-updated">최종 수정일 ${escapeHtml(h.updated)}</p>
+    <p><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${h.hotel.replace(/\s*\(.*\)/, "")} ${h.address}`)}" target="_blank" rel="noopener">📍 ${escapeHtml(h.address)}</a></p>
+    ${h.tel ? `<p><a href="tel:${escapeHtml(h.tel.replace(/[^+\d]/g, ""))}">📞 ${escapeHtml(h.tel)}</a></p>` : ""}
+    <dl>${HOTEL_FIELDS.filter(([k]) => h[k]).map(([k, label]) => `<dt>${label}</dt><dd>${escapeHtml(h[k])}</dd>`).join("")}</dl>
+  </div>`;
+}
+
+// 고른 근무에서 묵는 공항 — 체류 표시가 있거나, 도착한 곳에서 다음 근무를 시작하는 경우.
+function layoverStations(ss) {
+  // 처음 쓰는 기기는 보관본이 없다 — 한 번만 받아 온 뒤 다시 그린다.
+  if (!_hotelsAsked && state.sessionToken && !Object.keys(cachedHotels()).length) {
+    _hotelsAsked = true;
+    loadHotels().then(() => { if (Object.keys(cachedHotels()).length) renderSelection(); });
+  }
+  const legs = ss.filter(s => s.dep && s.arr);
+  const codes = ss.map(s => s.layoverAirport).concat(legs.slice(1).map((s, i) => legs[i].arr === s.dep ? s.dep : null));
+  return [...new Set(codes)].filter(c => c && cachedHotels()[c]);
+}
+
 function renderSelection() {
   const ss = selectedSchedules();
   const has = ss.length > 0;
@@ -3059,6 +3120,7 @@ function renderSelection() {
   $("#selectedSummary").innerHTML = `
     ${groups.length > 1 ? `<div class="split-notice">📌 패턴마다 따로 올라가 <strong>${groups.length}개의 별개 스왑</strong>으로 나뉘어 등록됩니다${isPremiumUser() ? "" : ` · <strong>${groups.length}크레딧</strong> 사용`}</div>` : ""}
     ${patternHtml}
+    ${groups.flatMap(layoverStations).filter((c, i, a) => a.indexOf(c) === i).map(c => `<button type="button" class="secondary-button hotel-open" data-hotel="${c}">🏨 ${c} 호텔 정보</button>`).join("")}
     <div class="selected-list">
       ${ss.map(s => {
         return `
@@ -4666,7 +4728,9 @@ async function sendSwapRequest() {
   const directOffer = reqD._directOffer || null;
   const roster = buildOpenRoster();
   if (!directOffer && roster.length === 0) { showToast("공개할 근무가 없습니다 (모두 숨김)."); return; }
+  reqD._sending = true;
   const ok = await sendOpenSwap(postId, "request", directOffer ? null : roster, directOffer, reqD._requestId);
+  reqD._sending = false;
   if (ok) closeGenericModal("reqDialog", "reqOverlay");
 }
 
@@ -6233,11 +6297,20 @@ function renderAlerts() {
       <button class="alert-del-btn" data-alert-idx="${i}" title="알림 삭제" aria-label="알림 삭제">×</button>
       <strong>${unread ? '<span class="unread-dot"></span>' : ""}${escapeHtml(a.title)}</strong>
       <p class="alert-body">${escapeHtml(a.body)}</p>
+      ${a.videoUrl ? `<button type="button" class="secondary-button alert-video-link" data-video-url="${escapeHtml(a.videoUrl)}">▶ 사용법 영상 보기</button>` : ""}
       <span class="time">${alertTimeAgo(a)}</span>
       <span class="alert-expand-hint" hidden>내용 보기 ▾</span>
       ${actionLabel ? `<div class="alert-actions" hidden><button type="button" class="alert-action-button" data-alert-idx="${i}">${actionLabel}</button></div>` : ""}
     </div>`;
   }).join("") : `<div class="empty-state">알림이 없습니다.</div>`;
+  $$("#alertList .alert-video-link").forEach(btn => btn.addEventListener("click", async e => {
+    e.stopPropagation();
+    const url = btn.dataset.videoUrl;
+    try {
+      if (isNativeApp() && window.Capacitor?.Plugins?.Browser) await window.Capacitor.Plugins.Browser.open({ url });
+      else window.open(url, "_blank", "noopener,noreferrer");
+    } catch { showToast("영상을 열 수 없습니다. 잠시 후 다시 시도해주세요."); }
+  }));
   $$("#alertList .alert-del-btn").forEach(btn => {
     btn.addEventListener("click", (e) => {
       e.stopPropagation();
@@ -6324,7 +6397,7 @@ function switchTab(name, { preserveSelection = false } = {}) {
   state.managingMyPosts = name === "myPostsManager";
   // "스왑하기" 하나로 묶인 find/post는 같은 하단 탭(data-tab="find")을 함께 활성화
   const SWAP_VIEWS = ["swapGuide", "find", "post", "myPostsManager", "premiumAlerts"];
-  const bottomActive = SWAP_VIEWS.includes(name) ? "swapGuide" : name === "crewAlert" ? "schedule" : name;
+  const bottomActive = SWAP_VIEWS.includes(name) ? "swapGuide" : ["crewAlert", "hotels"].includes(name) ? "schedule" : name;
   $$(".tab").forEach(t => t.classList.toggle("is-active", t.dataset.tab === bottomActive));
   $$(".view").forEach(v => v.classList.toggle("is-active", v.id === name));
   // 사용자·크레딧 헤더는 모든 메뉴에서 숨기고 알림종만 화면에 고정한다.
@@ -6335,6 +6408,7 @@ function switchTab(name, { preserveSelection = false } = {}) {
   if (name === "premiumAlerts") renderSavedSearches();
   if (name === "crewAlert") renderAvoidBox();
   if (name === "friends") loadFriends();
+  if (name === "hotels") loadHotels();
   if (name === "myPostsManager") fetchMyPosts();
   // 하단 탭 등으로 요청함을 직접 열면 전체 목록을 보여준다.
   // (알림에서 들어오는 경로는 switchTab 이후에 focusedRequestId를 세팅한다.)
@@ -6462,6 +6536,10 @@ function bindEvents() {
     setTimeout(() => document.getElementById("couponShop")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
   });
   $("#openAvoidAlert")?.addEventListener("click", openAvoidAlert);
+  $("#hotelsBack")?.addEventListener("click", () => switchTab("schedule"));
+  $("#openHotels")?.addEventListener("click", () => switchTab("hotels"));
+  $("#hotelChips")?.addEventListener("click", e => { const c = e.target.closest("[data-hotel]")?.dataset.hotel; if (c) { _hotelCode = c; renderHotels(); } });
+  $("#selectedSummary")?.addEventListener("click", e => { const c = e.target.closest("[data-hotel]")?.dataset.hotel; if (c) { _hotelCode = c; switchTab("hotels", { preserveSelection: true }); } });
   $("#crewAlertBack")?.addEventListener("click", () => switchTab("schedule"));
   $("#openFriends")?.addEventListener("click", () => { resetScheduleSelection(false); switchTab("friends"); });
   $("#friendsBack")?.addEventListener("click", () => switchTab("schedule"));
@@ -7395,6 +7473,8 @@ function bindEvents() {
   $("#askSendButton").addEventListener("click", () => sendAskInterest());
   // 스왑 요청 확인 모달
   $("#reqCancelButton")?.addEventListener("click", () => {
+    const reqD = document.getElementById("reqDialog");
+    if (!reqD._sending) cancelFriendPost(reqD._postId); // 전송 중이면 이미 보낸 요청이라 글을 남긴다
     closeGenericModal("reqDialog", "reqOverlay");
     resetScheduleSelection();
   });
@@ -7564,6 +7644,8 @@ function loadStateFromStorage() {
         else state.alerts.push(latest);
       });
       state.alerts = window.CrewSwapReleaseNotice?.keepLatestAnnouncement(state.alerts) || state.alerts;
+      // 이미 저장된 「모든 기능 무료」 공지도 지운다(2026-12-04 Kay).
+      state.alerts = state.alerts.filter(a => !String(a.id || "").startsWith("launch-free"));
     }
 
     // 복원된 currentMonth에 데이터가 없으면, 데이터 있는 월 중
@@ -7875,7 +7957,7 @@ async function pullSchedulesFromServer() {
 // 로그아웃 — 이 기기 로컬 세션만 종료 (서버 계정·정보는 유지)
 function logout() {
   if (!confirm("로그아웃할까요? 이 기기에서만 로그아웃되며 계정 정보는 유지됩니다.")) return;
-  try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+  try { localStorage.removeItem(STORAGE_KEY); localStorage.removeItem(HOTEL_CACHE_KEY); } catch (e) {}
   location.reload();
 }
 
