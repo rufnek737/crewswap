@@ -1249,9 +1249,14 @@ async function closeFriendPostsWithoutRequest(env, match) {
   await savePostsIndex(env, idx);
 }
 
-// 스테이션 호텔 정보 — 승무원 숙소는 보안에 민감해 로그인한 실제 사용자에게만 준다(심사용 데모 계정 제외).
+// 스테이션 호텔 정보 — 승무원 숙소는 보안에 민감해 로그인한 실제 사용자에게만 준다.
+// 심사용 데모 계정에는 화면을 확인할 수 있게 예시 한 건만 준다(심사 메모에 그렇게 적는다).
+const DEMO_HOTELS = { ICN: { updated: '2026-12-20', hotel: '예시 호텔 (Sample Hotel)', address: 'Incheon International Airport', tel: '',
+  toHotel: '1층 도착장 셔틀 정류장 · 10분', toAirport: '호텔 로비 · 10분', meal: '조식 06:00~10:00', wifi: '객실 무료',
+  note: '심사용 예시입니다. 실제 호텔 정보는 항공사 임직원 계정에만 표시됩니다. (Sample for review; real hotel data is shown only to verified airline staff.)' } };
 async function handleHotelsGet(env, authEmail) {
-  if (!env.DB || DEMO_EMAILS.has(authEmail)) return json({ hotels: {} });
+  if (DEMO_EMAILS.has(authEmail)) return json({ hotels: DEMO_HOTELS });
+  if (!env.DB) return json({ hotels: {} });
   const { results } = await env.DB.prepare('SELECT code, data FROM hotels ORDER BY code').all();
   return json({ hotels: Object.fromEntries(results.map(r => [r.code, JSON.parse(r.data)])) });
 }

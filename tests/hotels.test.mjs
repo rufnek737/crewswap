@@ -20,10 +20,10 @@ const env = {
 const call = async email => worker.fetch(new Request('https://x.test/api/hotels-get', {
   headers: email ? { Authorization: `Bearer ${await issueSessionToken(env, email)}` } : {} }), env, {});
 
-test('로그인한 사용자만 받고, 데모 계정은 빈 목록', async () => {
+test('로그인한 사용자만 받고, 데모 계정은 예시만', async () => {
   assert.equal((await call(null)).status, 401);
   assert.equal((await (await call('me@jejuair.net')).json()).hotels.ZZZ.updated, '2026-01-02');
-  assert.deepEqual((await (await call('appreview@rufnekcrew.com')).json()).hotels, {});
+  assert.deepEqual(Object.keys((await (await call('appreview@rufnekcrew.com')).json()).hotels), ['ICN']);
 });
 
 const app = readFileSync(new URL('../app.js', import.meta.url), 'utf8');
