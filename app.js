@@ -3677,6 +3677,14 @@ function matchPostDetailsHtml(offered) {
     </details>`;
 }
 
+// 게시일 — 오늘 글은 시각, 그 전 글은 날짜
+function boardDate(iso) {
+  const d = new Date(iso || "");
+  if (!Number.isFinite(d.getTime())) return "-";
+  const two = n => String(n).padStart(2, "0");
+  return d.toDateString() === new Date().toDateString() ? `${two(d.getHours())}:${two(d.getMinutes())}` : `${two(d.getMonth() + 1)}-${two(d.getDate())}`;
+}
+
 // 첫 화면의 올라온 글 목록(2026-12-20 Kay). 찾기 화면의 필터·정렬과 상관없이 항상 최신순으로 전부 보인다.
 function renderHomePosts() {
   const list = $("#homePostList");
@@ -3684,16 +3692,22 @@ function renderHomePosts() {
   const items = state.posts.map(post => ({ post, score: matchScore(post) })).filter(x => x.score !== null)
     .sort((a, b) => a.post.postedHoursAgo - b.post.postedHoursAgo);
   $("#homePostCount").textContent = items.length ? `${items.length}건` : "";
-  list.innerHTML = items.map(({ post, score }) => {
-    const due = post.status === "submitting" ? "회사 상신중" : `${companyDeadlineDueText(score.dDay)}까지`;
-    return `<button type="button" class="home-post" data-home-post="${escapeHtml(post.id)}">
-      <span class="home-post-main">
+  // 회사 게시판처럼 머리글 + 한 줄에 글 하나(2026-12-20 Kay)
+  const rows = items.map(({ post, score }) => {
+    const due = post.status === "submitting" ? "상신중" : companyDeadlineDueText(score.dDay);
+    return `<button type="button" class="board-row" data-home-post="${escapeHtml(post.id)}">
+      <span class="board-type">${escapeHtml(post.offered.type)}</span>
+      <span class="board-title">
         <strong>${post.urgent ? `<span class="urgent-badge">급구</span> ` : ""}${escapeHtml(post.offered.patternName)}</strong>
         <small>${escapeHtml(post.offered.summary)}</small>
       </span>
-      <small class="home-post-due">${due}</small>
+      <span>${due}</span>
+      <span>${boardDate(post.registeredAt)}</span>
     </button>`;
-  }).join("") || `<p class="empty-state">지금 올라온 글이 없어요.</p>`;
+  }).join("");
+  list.innerHTML = rows
+    ? `<div class="board"><div class="board-row board-head"><span>구분</span><span>제목</span><span>제출 마감</span><span>게시일</span></div>${rows}</div>`
+    : `<p class="empty-state">지금 올라온 글이 없어요.</p>`;
 }
 
 // 첫 화면에서 글 하나를 누르면 전체 목록의 그 글 위치로, 키워드로 찾으면 검색 결과로 간다.
