@@ -1809,6 +1809,8 @@ async function handleRequestsPosterSelect(request, env, authEmail) {
     const openDays = new Set(visibleRoster.map(r => r.day));
     if (rec.openRoster && !offered.days.every(d => openDays.has(d)))
       return json({ error: '공개된 근무가 아닙니다' }, 400);
+    if (visibleRoster.some(r => r.swapLocked && offered.days.includes(r.day)))
+      return json({ error: '상대가 교환할 수 없는 근무예요. 다른 날을 골라주세요' }, 400);
     const post = rec.postId ? await env.POSTS.get(`post:${rec.postId}`, { type: 'json' }) : null;
     const requesterValidationRoster = await env.POSTS.get(`reqval:${id}`, { type: 'json' });
     const cabinViolation = validateCabinExchange(rec, post, offered, requesterValidationRoster);
@@ -2435,6 +2437,31 @@ function isFullDayDutyCode(rows, cols) {
   return !hasCheckIn && !hasBlh;
 }
 
+// 자격 유지 비행 — 근무표 줄이나 코드표에는 표시가 없고, 표 아래 Crew Notes 에 날짜와 함께 적힌다(2026-12-20 실물).
+//   04Jan27 1500   YNJ 자격 유지를 위한 비행 배정
+// 본인이 직접 가야 자격이 유지되므로 그 비행이 든 패턴 전체를 스왑에서 잠근다. 목적지만 보고는 잠그지 않는다.
+const QUAL_LOCK_REASON = '자격 유지 비행 — 본인이 직접 수행해야 합니다. SWAP 불가';
+function qualificationNotes(html) {
+  const text = stripHtml(html).replace(/\s+/g, ' ');
+  const stamp = '\\d{1,2} ?(?:JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC) ?\\d{2} \\d{4}\\b';
+  const re = new RegExp(`\\b(?=${stamp})(\\d{1,2})((?:(?!${stamp}).){1,200}?)자격 ?(?:유지|갱신)`, 'gi');
+  return [...text.matchAll(re)].map(m => ({ day: Number(m[1]), airports: m[2].slice(m[2].search(/\d{4}\b/) + 4).match(/\b[A-Z]{3}\b/g) || [] }));
+}
+function lockQualificationFlights(entries, html) {
+  const isFlight = e => e.type === '국내선' || e.type === '국제선';
+  const touches = (e, ap) => [e.dep, e.arr, ...(e.routeSummary || '').split('→')].includes(ap);
+  for (const { day, airports } of qualificationNotes(html)) {
+    const flights = entries.filter(isFlight);
+    const named = flights.filter(e => airports.some(ap => touches(e, ap)));
+    // 메모 시각이 UTC 일 수 있어, 그날 그 공항 비행이 없으면 앞뒤 하루까지 본다.
+    let hits = named.filter(e => e.day === day);
+    if (!hits.length) hits = named.filter(e => Math.abs(e.day - day) === 1);
+    if (!hits.length && !airports.length) hits = flights.filter(e => e.day === day);
+    const patterns = new Set(hits.map(e => e.patternId));
+    entries.filter(e => patterns.has(e.patternId)).forEach(e => { e.lockReason = QUAL_LOCK_REASON; });
+  }
+}
+
 function parseRosterToSchedules(html, userNameHint) {
   const tableHtml = findRosterTable(html);
   if (!tableHtml) return { schedules: [], meta: { error: 'roster_table_not_found' } };
@@ -2610,6 +2637,7 @@ function parseRosterToSchedules(html, userNameHint) {
     const isStandby = (t) => t === 'RSV' || t === 'STBY';
     if (isStandby(cur.type) && isStandby(prev.type)) cur.patternId = prev.patternId;
   }
+  lockQualificationFlights(dedup, html);
   const totalBlh = dedup.reduce((s, e) => s + (e.blockMinutes || 0), 0);
   return { schedules: dedup, meta: { userName, count: dedup.length, totalBLH: `${Math.floor(totalBlh / 60)}:${String(totalBlh % 60).padStart(2, '0')}`, stbyCount: dedup.filter(e => e.type === 'STBY').length, arrivalCount: dedup.filter(e => e.type === 'ARRIVAL').length, monthDetected: detectMonth(html) } };
 }
@@ -2803,7 +2831,7 @@ async function handleCrewConnex(request) {
 
 /* ── 메인 라우터 ─────────────────────────────────────────────── */
 
-export { remindStalledRequests, requestArrivalMessage, closeFriendPostsWithoutRequest };
+export { parseRosterToSchedules, remindStalledRequests, requestArrivalMessage, closeFriendPostsWithoutRequest };
 export default {
   async fetch(request, env, ctx) {
     if (request.method === 'OPTIONS') {
