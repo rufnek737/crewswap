@@ -31,11 +31,13 @@
   // 「다시 보지 않기」를 누른 사람에게는 새 항목이 안 뜬다.
   // 위의 current 는 공지함(알림 목록)에 남는 출시 기념 안내로, 이 팝업과는 따로 간다.
   const whatsNew = Object.freeze({
-    id: "whatsnew-1.3.2",
+    id: "whatsnew-1.3.2-r2",
     version: "1.3.2",
-    date: "2026.12.04",
+    date: "2026.12.20",
     // 주요 기능만 남긴다(2026-11-22 Kay) — 버그 수정·작은 개선은 싣지 않는다.
     items: Object.freeze([
+      Object.freeze({ version: "1.3.2", icon: "🏨", title: "레이오버 호텔",
+        body: "공항별 호텔의 셔틀·식사·편의 정보를 내 근무 화면에서 볼 수 있어요." }),
       Object.freeze({ version: "1.3.2", icon: "✨", title: "사용 편의성 향상",
         body: "즐겨찾기 알림받기와 급구 쿠폰을 내 근무 화면에서 바로 열 수 있어요." }),
       Object.freeze({ version: "1.3.1", icon: "🎉", title: "모든 기능 무료",
