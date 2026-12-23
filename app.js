@@ -5304,7 +5304,8 @@ function renderRequestFocusBar(shownReqs) {
   if (!focusedReq) { bar.hidden = true; return; }
   const total = (state.requests[state.reqViewMode] || []).length;
   if (label) {
-    label.innerHTML = `🔔 알림에서 선택한 <strong>${escapeHtml(focusedReq.postTitle || "요청")}</strong> 1건만 보는 중`
+    label.innerHTML = (state.focusFromAsk ? `💬 이 의향 문의는 아래 <strong>📩 정식 스왑 요청</strong>으로 이어졌습니다<br>` : "")
+      + `🔔 알림에서 선택한 <strong>${escapeHtml(focusedReq.postTitle || "요청")}</strong> 1건만 보는 중`
       + (total > 1 ? ` <small>(전체 ${total}건)</small>` : "");
   }
   bar.hidden = false;
@@ -5328,8 +5329,25 @@ function requestIsPast(r) {
   return keys.every(k => k < today);
 }
 
+// 의향 묻기 뒤에 같은 사람이 같은 글로 정식 요청을 보냈으면 의향 카드는 숨긴다.
+// 둘 다 보이면 같은 근무 카드가 두 장이라 헷갈린다(2026-12-23 Kay). 서버 기록은 그대로 둔다.
+function hideAsksWithFormalRequest(list) {
+  const who = r => `${r.postId || ""}|${r.fromNick || ""}`;  // 이메일은 상호 수락 전엔 서버가 빼고 보낸다
+  const formal = new Set(list.filter(r => r.type !== "ask").map(who));
+  return list.filter(r => r.type !== "ask" || !formal.has(who(r)));
+}
+
 function renderRequests() {
-  const all = (state.requests[state.reqViewMode] || []).filter(r => !requestIsPast(r));
+  const raw = (state.requests[state.reqViewMode] || []).filter(r => !requestIsPast(r));
+  const all = hideAsksWithFormalRequest(raw);
+  // 숨긴 의향 문의 알림을 눌렀으면 그 의향이 이어진 정식 요청을 보여주고, 그렇다고 알린다.
+  state.focusFromAsk = false;
+  const hiddenAsk = state.focusedRequestId && !all.some(r => r.id === state.focusedRequestId)
+    ? raw.find(r => r.id === state.focusedRequestId && r.type === "ask") : null;
+  if (hiddenAsk) {
+    const formal = all.find(r => r.type !== "ask" && r.postId === hiddenAsk.postId && r.fromNick === hiddenAsk.fromNick);
+    if (formal) { state.focusedRequestId = formal.id; state.focusFromAsk = true; }
+  }
   // 알림에서 들어온 경우 그 요청 하나만 보여준다. 목록 전체를 띄우면 최신순 정렬 탓에
   // 다른 요청이 맨 위에 와서, 방금 누른 알림과 다른 내용을 보고 있다고 오해하기 쉽다.
   const focused = state.focusedRequestId
@@ -6310,7 +6328,10 @@ async function openAlertDestination(a) {
     let targetId = a.requestId;
     if (!targetId) {
       // requestId가 도입되기 전에 만들어진 알림 — 본문에 적힌 글 제목으로 요청을 찾는다.
-      const match = (state.requests[mode] || []).find(r => r.postTitle && a.body?.includes(r.postTitle));
+      // 의향 알림이면 의향 문의를 먼저 찾는다 — 같은 제목의 정식 요청이 먼저 잡히면 안내 없이 그쪽이 열린다.
+      const wantAsk = /의향/.test(a.title || "");
+      const same = (state.requests[mode] || []).filter(r => r.postTitle && a.body?.includes(r.postTitle));
+      const match = same.find(r => (r.type === "ask") === wantAsk) || same[0];
       targetId = match?.id || null;
     }
     state.focusedRequestId = targetId;
