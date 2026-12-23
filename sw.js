@@ -1,5 +1,5 @@
 // CrewSwap Service Worker
-const CACHE = 'crewswap-v265';
+const CACHE = 'crewswap-v266';
 const SHELL = ['./index.html', './styles.css?v=265', './credit-policy.js?v=265', './post-dates.js?v=265', './schedule-continuity.js?v=265', './request-disclosure.js?v=265', './swap-usage.js?v=265', './post-history.js?v=265', './roster-sync.js?v=265', './post-details.js?v=265', './mogiji-policy.js?v=265', './cabin-policy.js?v=265', './release-notice.js?v=265', './selection-flow.js?v=265', './airport-aliases.js?v=265', './grade-policy.js?v=265', './crew-seniority.js?v=265', './duty-window.js?v=265', './activity-codes.js?v=265', './duty-limits.js?v=265', './rest-window.js?v=265', './app.js?v=265', './manifest.json', './privacy.html', './terms.html', './support.html'];
 
 // 설치 — 앱 쉘 캐시
