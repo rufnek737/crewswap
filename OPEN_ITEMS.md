@@ -24,6 +24,9 @@ Kay 에게 물을 것: 헷갈린 곳이 푸시 알림인지, 앱 안 종 알림�
 - iOS 1.3.2(123) WAITING_FOR_REVIEW, 수동 출시 / Play 81(1.3.2) 제출, 관리형 게시. 둘 다 승인되면 Kay 확인 후 함께 출시.
 - 첫 화면·호텔·자격 유지 비행은 웹(v265)에 이미 반영.
 
+## 다음 스토어 버전에 담을 것
+- 요청 카드에 「💬 의향 묻기」「📩 스왑 요청」 종류 표시(웹 12/23 반영, Kay 확인 완료).
+
 ## 레이오버 호텔 정보 (2026-12-20)
 - 내용은 공개 저장소에 올리지 않는다. 원본 정리본은 Mac `~/projects/crewswap-hotels`(build.py → hotels.json → hotels.sql → D1 `hotels`).
 - Kay 확인: DAD 전화번호, PUS 호텔→공항 탑승 위치, 2023~2024년 자료(BKI·DAD·TAE·CJU·CRK·TAG·GUM·DLI·PUS·BTH·SGN).
