@@ -1498,3 +1498,8 @@ button.board-row:hover, button.board-row:active { background: #f1f4f6; }
 .home-links { display: flex; gap: 8px; margin: 8px 0 12px; }
 .home-links button { flex: 1; }
 .home-links small { margin-left: 4px; color: var(--muted); }
+
+/* 요청 카드: 의향 묻기와 정식 스왑 요청 구분 */
+.req-kind{display:inline-block;font-size:16px;font-weight:800;padding:5px 12px;border-radius:999px;margin:0 6px 4px 0}
+.req-kind.ask{background:#fff4d6;color:#8a5a00}
+.req-kind.swap{background:#e3edff;color:#1f4fa8}

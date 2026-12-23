@@ -5991,7 +5991,7 @@ function requestCard(r) {
       <div class="card-head">
         <div>
           <h3>${escapeHtml(r.postTitle)}</h3>
-          <p>${isSent?"내가 보냄":"내가 받음"} · ${r.sentAgo}</p>
+          <p><span class="req-kind ${r.type === "ask" ? "ask" : "swap"}">${r.type === "ask" ? "💬 의향 묻기" : "📩 스왑 요청"}</span> ${isSent?"내가 보냄":"내가 받음"} · ${r.sentAgo}</p>
         </div>
         <span class="badge ${badgeCls}">${r.status || (isOpenPending ? "바꿀 날 고르기" : isWaitingSent ? "상대가 고르는 중" : needsRequesterApproval ? "내 최종 승인 필요" : "진행 중")}</span>
       </div>
